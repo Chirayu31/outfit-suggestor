@@ -172,19 +172,50 @@
     });
   }
 
-  // which single neutral basic would add the most good top and bottom pairs
+  // things that are worth owning: [name, type, colour, occasions]
+  const BUY = [
+    ["White sneakers", "shoes", "White", ["Casual", "Office", "Party", "Gym"]],
+    ["Brown loafers", "shoes", "Brown", ["Office", "Party", "Festive"]],
+    ["Black joggers", "bottom", "Black", ["Gym", "Casual"]],
+    ["Beige chino trousers", "bottom", "Beige", ["Casual", "Office", "Party", "Festive"]],
+    ["Black trousers", "bottom", "Black", ["Office", "Party", "Festive"]],
+    ["Grey trousers", "bottom", "Grey", ["Office", "Party", "Festive"]],
+    ["White shirt", "top", "White", ["Casual", "Office", "Party", "Festive"]],
+    ["Light blue shirt", "top", "Light blue", ["Casual", "Office", "Party"]],
+    ["Maroon kurta", "top", "Maroon", ["Festive"]],
+    ["Denim jacket", "layer", "Denim blue", ["Casual", "Party"]],
+    ["Navy sweater", "layer", "Navy", ["Casual", "Office"]],
+  ];
+
+  // what to buy next, most useful first: [{name, cat, colour, why}]
   function gaps(items) {
-    const basics = [["top", "White"], ["top", "Navy"], ["top", "Light blue"], ["top", "Black"],
-      ["bottom", "Navy"], ["bottom", "Beige"], ["bottom", "Denim blue"], ["bottom", "Grey"], ["bottom", "Black"]];
-    return basics
-      .filter(([cat, colour]) => !items.some((i) => i.cat === cat && i.colour === colour))
-      .map(([cat, colour]) => ({
-        cat, colour,
-        adds: items.filter((i) => i.cat === (cat === "top" ? "bottom" : "top") && pair({ colour }, i) >= 2).length,
-      }))
-      .filter((g) => g.adds > 0)
-      .sort((a, b) => b.adds - a.adds)
-      .slice(0, 3);
+    const list = (words) => (words.length > 1 ? words.slice(0, -1).join(", ") + " and " + words.at(-1) : words[0]);
+    const found = [];
+    for (const [name, cat, colour, occ] of BUY) {
+      const it = { name, cat, colour, occ };
+      if (items.some((i) => i.cat === cat && i.colour === colour && kind(i) === kind(it))) continue;
+      const has = (c, o) => items.some((i) => i.cat === c && i.occ.includes(o));
+      const unlocks = cat === "top" || cat === "bottom" ? occ.filter((o) => !has(cat, o) && has(cat === "top" ? "bottom" : "top", o)) : [];
+      let why = "", rank = 0;
+      if (cat === "shoes") {
+        const without = occ.filter((o) => !has("shoes", o));
+        if (without.length) { why = `You have no shoes for ${list(without)}.`; rank = 50 + without.length; }
+      } else if (cat === "layer") {
+        const layers = items.filter((i) => i.cat === "layer").length;
+        if (layers < 2) { why = layers ? "You only have one layer for cooler days." : "You have nothing to layer on cold days."; rank = 10; }
+      } else {
+        const others = items.filter((i) => i.cat === (cat === "top" ? "bottom" : "top") && i.occ.some((o) => occ.includes(o)));
+        const good = others.filter((i) => pair(it, i) >= 2 && Math.abs(light(it) - light(i)) >= 0.18).length;
+        const word = cat === "top" ? "bottoms" : "tops";
+        if (unlocks.length) { why = `Gives you ${list(unlocks)} outfits, which you can't make now.`; rank = 100; }
+        else if (kind(it) === "kurta") { why = "You have no kurta for festive days."; rank = 40; }
+        else if (good) { why = `Goes well with ${good} of your ${word}.`; rank = good; }
+      }
+      if (why) found.push({ name, cat, colour, why, rank });
+    }
+    // no more than two of one type, so the list stays varied
+    const used = {};
+    return found.sort((a, b) => b.rank - a.rank).filter((g) => (used[g.cat] = (used[g.cat] || 0) + 1) <= 2).slice(0, 5);
   }
 
   function weatherKind({ max, rain }) {

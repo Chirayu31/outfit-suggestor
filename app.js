@@ -285,6 +285,7 @@ $("locate").onclick = () => {
 
 /* ---------- closet ---------- */
 function renderCloset() {
+  renderBuy();
   chips($("filter"), ["All", ...Object.values(GROUPS), "Favourites"], (v) => v === ui.filter, (v) => { ui.filter = v; renderCloset(); });
   const q = $("search").value.trim().toLowerCase();
   const show = pool().filter((i) => (ui.filter === "All" || (ui.filter === "Favourites" ? i.fav : GROUPS[i.cat] === ui.filter))
@@ -393,10 +394,6 @@ function renderStats() {
   block("Most worn", items.filter((i) => count[i.id]).sort((a, b) => count[b.id] - count[a.id]).slice(0, 3),
     (i) => `${count[i.id]} wear${count[i.id] > 1 ? "s" : ""}` + (i.price ? ` · ${Math.round(i.price / count[i.id])} per wear` : ""));
   block("Waiting to be worn", unworn.slice(0, 6), () => "Tap to style it");
-  const next = items.length ? gaps(items) : [];
-  if (next.length) host.append(el("div", { className: "card" }, el("h2", { textContent: "Worth buying next" }),
-    ...next.map((g) => el("p", { className: "why", textContent: `${g.colour} ${g.cat}: pairs well with ${g.adds} of your ${g.cat === "top" ? "bottoms" : "tops"}.` }))));
-
   $("history").replaceChildren(...(log.length ? [...log].sort((a, b) => b.id.localeCompare(a.id)).slice(0, 60).map((w) =>
     el("li", { className: "row between" },
       el("div", { style: "flex:1;min-width:0" }, el("strong", { textContent: `${niceDate(w.date)} · ${w.occ}` }), el("div", { className: "why", textContent: w.names.join(", ") })),
@@ -406,6 +403,12 @@ function renderStats() {
 }
 function suggestionCount() {
   return items.filter((i) => i.cat === "top").reduce((n, t) => n + items.filter((b) => b.cat === "bottom" && pair(t, b) >= 0).length, 0);
+}
+// shown in Closet once you have added your own clothes
+function renderBuy() {
+  const next = items.length ? gaps(items) : [];
+  $("buy").hidden = !next.length;
+  $("buylist").replaceChildren(...next.map((g) => el("li", {}, el("span", { textContent: g.name }), el("span", { textContent: g.why }))));
 }
 $("unhide").onclick = () => { prefs.blocked = []; savePrefs(); };
 
