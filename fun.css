@@ -1,0 +1,70 @@
+/* motion layer on top of styles.css */
+#surprise{padding:min(13px,1.8vh);border-style:dashed}
+#ask .primary:not(:disabled){animation:beckon 2.2s ease-in-out infinite}
+@keyframes beckon{50%{box-shadow:0 0 0 5px rgb(232 72 63/.35)}}
+
+/* page entrance */
+.entering header>*{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+.entering header h1{animation-delay:.06s}
+.entering section:not([hidden]) .picker button,.entering .card,.entering .grid>.tile,.entering #week>li,.entering .tiles>div{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+.entering .picker button:nth-child(2),.entering .card:nth-child(2),.entering .grid>:nth-child(2),.entering .tiles>:nth-child(2){animation-delay:.07s}
+.entering .picker button:nth-child(3),.entering .card:nth-child(3),.entering .grid>:nth-child(3),.entering .tiles>:nth-child(3){animation-delay:.14s}
+.entering .picker button:nth-child(4),.entering .grid>:nth-child(4),.entering .tiles>:nth-child(4){animation-delay:.21s}
+.entering .picker button:nth-child(5),.entering .grid>:nth-child(n+5){animation-delay:.28s}
+.entering .lay .tile{animation:deal .55s cubic-bezier(.2,.9,.3,1.3) both}
+.entering .lay .tile:nth-child(2){animation-delay:.09s}
+.entering .lay .tile:nth-child(3){animation-delay:.18s}
+.entering .lay .tile:nth-child(4){animation-delay:.27s}
+@keyframes rise{from{opacity:0;translate:0 14px}}
+@keyframes deal{from{opacity:0;scale:.7;rotate:-6deg}}
+
+/* touch and hover */
+button{transition:scale .15s,background-color .2s,border-color .2s,color .2s}
+button:active:not(:disabled){scale:.95}
+.pic svg,.pic img{transition:scale .3s cubic-bezier(.2,.9,.3,1.4),rotate .3s}
+.tile:hover .pic svg,.tile:active .pic svg{scale:1.12;rotate:-4deg}
+.tile:hover .pic img,.tile:active .pic img{scale:1.05}
+
+/* weather and occasion icons come alive when picked */
+.picker button[aria-pressed="true"] svg{animation:pop .45s cubic-bezier(.2,.9,.3,1.6)}
+.picker [data-v="Hot"][aria-pressed="true"] svg{animation:spin 6s linear infinite}
+.picker [data-v="Cold"][aria-pressed="true"] svg{animation:spin 9s linear infinite reverse}
+.picker [data-v="Mild"][aria-pressed="true"] svg{animation:drift 2.4s ease-in-out infinite}
+.picker [data-v="Rainy"][aria-pressed="true"] svg{animation:drip 1s ease-in-out infinite}
+.picker [data-v="Gym"][aria-pressed="true"] svg{animation:lift .9s ease-in-out infinite}
+.picker [data-v="Party"][aria-pressed="true"] svg{animation:swing 1.2s ease-in-out infinite}
+@keyframes pop{from{scale:.4}}
+@keyframes spin{to{rotate:360deg}}
+@keyframes drift{50%{translate:4px 0}}
+@keyframes drip{50%{translate:0 3px}}
+@keyframes lift{50%{translate:0 -4px}}
+@keyframes swing{25%{rotate:-12deg}75%{rotate:12deg}}
+
+/* looks */
+.card{position:relative}
+.stamp{position:absolute;top:8px;right:8px;z-index:2;font:italic 400 13px var(--head);color:var(--red);border:1px solid var(--red);border-radius:50%;padding:4px 12px;rotate:8deg;background:var(--bg)}
+.entering .stamp{animation:stamp .4s .45s cubic-bezier(.2,.9,.3,1.5) both}
+@keyframes stamp{from{opacity:0;scale:2.4;rotate:-20deg}}
+.card.toss{animation:toss .34s ease-in forwards}
+@keyframes toss{to{opacity:0;translate:0 60px;rotate:8deg;scale:.85}}
+.loved{color:var(--red);border-color:var(--red);animation:pop .4s cubic-bezier(.2,.9,.3,1.8)}
+/* on phones the neighbouring card shrinks away as you swipe */
+@supports (animation-timeline:view()){
+  @media (max-width:899px) and (prefers-reduced-motion:no-preference){
+    .deck .card{animation:peek linear both;animation-timeline:view(inline)}
+    @keyframes peek{0%,100%{opacity:.25;scale:.9}50%{opacity:1;scale:1}}
+  }
+}
+
+/* confetti and washing machine */
+.burst,.washer{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+.burst i{position:absolute;left:50%;top:75%;width:8px;height:13px;animation:fly 1.4s var(--d) cubic-bezier(.15,.7,.4,1) both}
+@keyframes fly{60%{translate:var(--x) var(--y);rotate:var(--r);opacity:1}to{translate:var(--x) calc(var(--y) + 30vh);rotate:var(--r);opacity:0}}
+.washer{display:grid;place-content:center;justify-items:center;gap:14px;background:color-mix(in srgb,var(--bg) 85%,transparent);animation:fade 1.5s both;font:italic 400 22px var(--head)}
+.drum{position:relative;width:130px;height:130px;border:6px solid var(--ink);border-radius:50%;animation:spin .7s linear infinite}
+.drum b{position:absolute;width:34px;height:34px;border-radius:40% 60% 50% 50%;background:var(--red);top:16px;left:46px}
+.drum b:nth-child(2){background:#4a6f9c;top:66px;left:18px}
+.drum b:nth-child(3){background:#d9a441;top:64px;left:70px}
+@keyframes fade{0%,100%{opacity:0}15%,80%{opacity:1}}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Outfit suggestor</title>
+<meta name="theme-color" content="#f7f4ee">
+<script>
+  // apply the saved mode before the page paints; light unless dark was chosen
+  try { if (localStorage.getItem("theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch {}
+</script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital@0;1&family=Instrument+Sans:wght@400;600&display=swap">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="fun.css">
+</head>
+<body>
+<main>
+  <button type="button" id="theme"></button>
+  <p id="dateline"></p>
+  <h1 id="heading">Today's <i>edit</i></h1>
+  <p class="note" id="status" role="status" hidden></p>
+
+  <section id="today">
+    <div class="stack">
+      <div class="stack" id="ask">
+      <div><p class="label">Dressing for</p><div class="picker" id="occ"></div></div>
+      <div><div class="row between"><p class="label">Weather</p><button id="locate">Use my location</button></div><div class="picker" id="wx"></div>
+        <p class="why" id="wxmsg" role="status">Location is approximate and sent to Open-Meteo.</p></div>
+      <button class="primary" id="submit">Show my looks</button>
+      <button id="surprise">🎲 Surprise me</button>
+      </div>
+      <div class="row between" id="chosen" hidden><span id="chosentext"></span><span class="row" id="lookbar"></span><button id="change">Change</button></div>
+      <p class="note" id="low" hidden></p>
+      <div class="row between" id="lockbar" hidden><span id="locktext"></span><button id="unlock">Clear</button></div>
+      <div id="looks" class="stack"></div>
+    </div>
+  </section>
+
+  <section id="closet" hidden>
+    <div class="stack">
+      <div class="row">
+        <button class="primary" id="addphotos">Add photos</button>
+        <button id="addone">Add without photo</button>
+        <input type="file" id="bulk" accept="image/*" multiple hidden>
+      </div>
+      <input type="text" id="search" placeholder="Search by name or colour" aria-label="Search clothes">
+      <div class="chips" id="filter"></div>
+      <div id="clothes" class="stack"></div>
+    </div>
+  </section>
+
+  <section id="laundry" hidden>
+    <div class="stack">
+      <div class="row between"><h2 id="bcount"></h2><span class="row"><button id="washsel">Wash selected</button><button class="primary" id="washall">Wash all</button></span></div>
+      <p class="why">Clothes in the basket are left out of suggestions until you wash them. Tap items to select them.</p>
+      <div class="grid" id="basket"></div>
+    </div>
+  </section>
+
+  <section id="planner" hidden>
+    <div class="stack">
+      <div class="row between"><h2>Next 7 days</h2><button id="replan">Plan again</button></div>
+      <p class="why">Weekdays use Office and weekends use Casual. Change any day below.</p>
+      <ul class="log" id="week"></ul>
+      <h2>Pack for a trip</h2>
+      <div class="row">
+        <label>Days <input type="number" id="days" min="1" max="21" value="3"></label>
+        <label>Occasion <select id="tripocc"></select></label>
+        <label>Weather <select id="tripwx"></select></label>
+        <button id="pack">Make packing list</button>
+      </div>
+      <div id="bag" class="stack"></div>
+    </div>
+  </section>
+
+  <section id="stats" hidden>
+    <div class="stack">
+      <div class="tiles" id="numbers"></div>
+      <div id="insights" class="stack"></div>
+      <h2>Worn</h2>
+      <ul class="log" id="history"></ul>
+      <h2>Your data</h2>
+      <p class="why">Your clothes are saved only in this browser. Back them up now and then.</p>
+      <div class="row"><button id="backup">Download backup</button><button id="restore">Restore backup</button><button id="unhide" hidden></button></div>
+      <input type="file" id="restorefile" accept=".json,application/json" hidden>
+      <p class="why" id="bmsg" role="status"></p>
+    </div>
+  </section>
+</main>
+
+<nav aria-label="Sections">
+  <button data-tab="today"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.500 17.500 19 19M19 5l-1.500 1.500M6.500 17.500 5 19"/></svg><span>Today</span></button>
+  <button data-tab="closet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6a2 2 0 1 1 2 2v3l9 6.500c.8.6.4 1.500-.5 1.500h-17c-.9 0-1.3-.9-.5-1.500L12 11"/></svg><span>Closet</span></button>
+  <button data-tab="laundry"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18l-2 11H5zM8 9l3-6M16 9l-3-6M9 13v3M15 13v3"/></svg><span>Laundry</span></button>
+  <button data-tab="planner"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Plan</span></button>
+  <button data-tab="stats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg><span>Stats</span></button>
+</nav>
+
+<div id="toast" role="status" hidden><span id="toasttext"></span><button id="undo">Undo</button></div>
+
+<dialog id="dlg">
+  <form id="form">
+    <h2 id="dtitle">Add clothing</h2>
+    <div id="preview"></div>
+    <div><p class="label">Photo (one item, plain background works best)</p><input type="file" id="photo" accept="image/*"></div>
+    <label><span class="label">Type</span><select id="cat"></select></label>
+    <label><span class="label">Main colour (guessed from the photo, change if wrong)</span><select id="colour"></select></label>
+    <label><span class="label">Name</span><input type="text" id="name" maxlength="40"></label>
+    <div><p class="label">Good for</p><div class="chips" id="focc"></div></div>
+    <div><p class="label">Thickness</p><div class="chips" id="fwarm"></div></div>
+    <div class="two">
+      <label><span class="label">Wears before washing (0 = never)</span><input type="number" id="limit" min="0" max="30"></label>
+      <label><span class="label">Price (optional)</span><input type="number" id="price" min="0"></label>
+    </div>
+    <div class="row" id="itemactions">
+      <button type="button" id="stylethis">Style this</button>
+      <button type="button" id="tobasket"></button>
+      <button type="button" id="fav"></button>
+      <button type="button" id="del">Delete</button>
+    </div>
+    <p class="why" id="ferr" role="alert"></p>
+    <div class="row between">
+      <button type="button" id="cancel">Cancel</button>
+      <span class="row"><button type="button" id="skip">Skip photo</button><button class="primary" id="save">Save</button></span>
+    </div>
+  </form>
+</dialog>
+
+<script src="logic.js"></script>
+<script src="fun.js"></script>
+<script src="theme.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
