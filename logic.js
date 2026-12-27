@@ -208,7 +208,7 @@
         const good = others.filter((i) => pair(it, i) >= 2 && Math.abs(light(it) - light(i)) >= 0.18).length;
         const word = cat === "top" ? "bottoms" : "tops";
         if (unlocks.length) { why = `Gives you ${list(unlocks)} outfits, which you can't make now.`; rank = 100; }
-        else if (kind(it) === "kurta") { why = "You have no kurta for festive days."; rank = 40; }
+        else if (kind(it) === "kurta") { if (!items.some((i) => kind(i) === "kurta")) why = "You have no kurta for festive days."; rank = 40; }
         else if (good) { why = `Goes well with ${good} of your ${word}.`; rank = good; }
       }
       if (why) found.push({ name, cat, colour, why, rank });

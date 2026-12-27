@@ -1,5 +1,5 @@
 // network first, so updates show up; only the newest cache is kept as the offline fallback
-const CACHE="outfits-v20";
+const CACHE="outfits-v21";
 const FILES=["./","styles.css","fun.css","logic.js","fun.js","theme.js","app.js","manifest.webmanifest","icon.svg","icon.png"];
 self.addEventListener("install",e=>{
   self.skipWaiting();
